@@ -344,9 +344,11 @@ namespace Eppie.App.ViewModels
 
         public async Task<IEnumerable<MessageInfo>> LoadMoreItemsAsync(int count, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var lastMessage = LastMessage;
             var messageComparer = MessageComparer;
             var loadedMessages = await LoadMoreMessagesAsync(count, lastMessage, cancellationToken).ConfigureAwait(true);
+            cancellationToken.ThrowIfCancellationRequested();
             if (loadedMessages.Count > 0)
             {
                 LastMessage = loadedMessages[loadedMessages.Count - 1];
