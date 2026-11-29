@@ -48,7 +48,7 @@
             </controls:MessageListControl.HeaderHolder>
 
             <controls:MessageListControl.CommandBarHolder>
-                <CommandBar OverflowButtonVisibility="Collapsed">
+                <CommandBar IsDynamicOverflowEnabled="False" OverflowButtonVisibility="Collapsed">
 
                     <AppBarButton x:Name="AIAgentButton"
                                   x:Uid="AIAgentProcessMessageButton"
