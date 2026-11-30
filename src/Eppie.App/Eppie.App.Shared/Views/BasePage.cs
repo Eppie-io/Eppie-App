@@ -62,6 +62,10 @@ namespace Eppie.App.Views
         {
             ViewModel = DataContext as TViewModel;
             ViewModel.Initialize();
+            if (App.Current is App app && app.NavigationService is Services.NavigationService navigationService)
+            {
+                ViewModel.SetNavigationService(navigationService.ForPage(this));
+            }
 
             AfterDataContextChanged();
         }

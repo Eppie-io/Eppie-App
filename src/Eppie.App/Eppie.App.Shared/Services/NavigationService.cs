@@ -38,17 +38,21 @@ namespace Eppie.App.Services
     public class NavigationService : INavigationService
     {
         protected Frame MainFrame { get; }
-        protected Frame ContentFrame { get; private set; }
+        private MainPage CurrentMainPage => MainFrame?.Content as MainPage;
+        private readonly Page _sourcePage;
+        private Frame BackFrame => _sourcePage == null ? MainFrame : _sourcePage.Frame;
 
         public NavigationService(Frame mainFrame)
         {
             MainFrame = mainFrame;
         }
 
-        public void SetContentFrame(Frame contentFrame)
+        private NavigationService(Frame mainFrame, Page sourcePage) : this(mainFrame)
         {
-            ContentFrame = contentFrame;
+            _sourcePage = sourcePage;
         }
+
+        internal NavigationService ForPage(Page page) => new NavigationService(MainFrame, page);
 
         public void NavigateToMainPage()
         {
@@ -191,14 +195,14 @@ namespace Eppie.App.Services
 
         public bool CanGoBack()
         {
-            var frame = GetGoBackFrame();
-            return frame != null && frame.CanGoBack;
+            var frame = BackFrame;
+            return frame != null && (CurrentMainPage?.CanGoBackInContent(_sourcePage?.Frame) == true || frame.CanGoBack);
         }
 
         public void GoBack()
         {
-            var frame = GetGoBackFrame();
-            if (frame != null && frame.CanGoBack)
+            var frame = BackFrame;
+            if (frame != null && CurrentMainPage?.TryGoBackInContent(_sourcePage?.Frame) != true && frame.CanGoBack)
             {
                 frame.GoBack();
             }
@@ -216,18 +220,14 @@ namespace Eppie.App.Services
 
         private void NavigateContent(Type pageType, object parameter = null)
         {
-            var frame = ContentFrame ?? MainFrame;
-            frame?.Navigate(pageType, parameter);
-        }
-
-        private Frame GetGoBackFrame()
-        {
-            if (ContentFrame != null && ContentFrame.IsLoaded && ContentFrame.CanGoBack)
+            if (CurrentMainPage is MainPage page)
             {
-                return ContentFrame;
+                page.NavigateContent(pageType, parameter);
             }
-
-            return MainFrame;
+            else
+            {
+                Navigate(pageType, parameter);
+            }
         }
     }
 }

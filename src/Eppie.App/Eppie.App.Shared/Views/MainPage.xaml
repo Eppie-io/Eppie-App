@@ -4,11 +4,13 @@
                     xmlns:behaviors="using:Eppie.App.UI.Behaviors"
                     xmlns:components="using:Eppie.App.UI.Components"
                     xmlns:controls="using:Eppie.App.UI.Controls"
+                    xmlns:converters="using:Eppie.App.UI.Converters"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:extensions="using:Eppie.App.UI.Extensions"
                     xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
                     xmlns:local="using:Eppie.App.Views"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:toolkit="using:CommunityToolkit.WinUI"
                     xmlns:viewmodels="using:Eppie.App.ViewModels"
                     xmlns:winui="using:Microsoft.UI.Xaml.Controls"
                     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
@@ -17,6 +19,10 @@
     <local:MainPageBase.DataContext>
         <viewmodels:MainPageViewModel />
     </local:MainPageBase.DataContext>
+
+    <local:MainPageBase.Resources>
+        <converters:NullToBoolConverter x:Key="HasMessageConverter" />
+    </local:MainPageBase.Resources>
 
     <Grid x:Name="root">
         <Grid.RowDefinitions>
@@ -169,10 +175,66 @@
 
                     </Grid>
                 </SplitView.Pane>
-                <Frame x:Name="contentFrame" />
+                <Grid x:Name="messageLayout">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="messageListColumn" Width="*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Frame x:Name="contentFrame"
+                           Grid.ColumnSpan="2"
+                           Navigated="ContentFrame_Navigated" />
+                    <Frame x:Name="messageFrame"
+                           Grid.ColumnSpan="2"
+                           BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                           BorderThickness="1,0,0,0"
+                           Visibility="{x:Bind messageFrame.Content, Mode=OneWay, Converter={StaticResource ObjectToVisibilityConverter}}" />
+
+                </Grid>
             </SplitView>
 
         </winui:NavigationView>
 
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="MessageLayoutStates">
+                <VisualState x:Name="MessageOnly">
+                    <VisualState.StateTriggers>
+                        <toolkit:ControlSizeTrigger MaxWidth="{x:Bind local:MainPage.MessageSplitViewMinWidth}"
+                                                    CanTrigger="{x:Bind messageFrame.Content, Mode=OneWay, Converter={StaticResource HasMessageConverter}}"
+                                                    TargetElement="{x:Bind messageLayout}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="messageListColumn.Width" Value="0" />
+                        <Setter Target="contentFrame.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="SplitMessage">
+                    <VisualState.StateTriggers>
+                        <toolkit:ControlSizeTrigger MinWidth="{x:Bind local:MainPage.MessageSplitViewMinWidth}"
+                                                    MaxWidth="{x:Bind local:MainPage.MessageProportionalViewMinWidth}"
+                                                    CanTrigger="{x:Bind messageFrame.Content, Mode=OneWay, Converter={StaticResource HasMessageConverter}}"
+                                                    TargetElement="{x:Bind messageLayout}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="messageListColumn.Width" Value="{StaticResource MessageListMinWidth}" />
+                        <Setter Target="contentFrame.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="messageFrame.(Grid.Column)" Value="1" />
+                        <Setter Target="messageFrame.(Grid.ColumnSpan)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="ProportionalMessage">
+                    <VisualState.StateTriggers>
+                        <toolkit:ControlSizeTrigger MinWidth="{x:Bind local:MainPage.MessageProportionalViewMinWidth}"
+                                                    CanTrigger="{x:Bind messageFrame.Content, Mode=OneWay, Converter={StaticResource HasMessageConverter}}"
+                                                    TargetElement="{x:Bind messageLayout}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="contentFrame.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="messageFrame.(Grid.Column)" Value="1" />
+                        <Setter Target="messageFrame.(Grid.ColumnSpan)" Value="1" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
     </Grid>
 </local:MainPageBase>

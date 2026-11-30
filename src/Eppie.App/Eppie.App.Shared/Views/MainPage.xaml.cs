@@ -31,6 +31,7 @@ using Eppie.App.UI.Common;
 #if WINDOWS_UWP
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Navigation;
+using Frame = Windows.UI.Xaml.Controls.Frame;
 #else
 using Microsoft.UI.Xaml.Navigation;
 #endif
@@ -43,6 +44,18 @@ namespace Eppie.App.Views
 
     internal sealed partial class MainPage : MainPageBase, IErrorHandler
     {
+        private Frame ActiveContentFrame => messageFrame.Content != null ? messageFrame : contentFrame;
+        internal bool CanGoBackInContent(Frame frame = null)
+        {
+            frame = frame ?? ActiveContentFrame;
+            return ReferenceEquals(frame, messageFrame) ? messageFrame.Content != null : frame.CanGoBack;
+        }
+        private static double MessageSplitViewMinWidth => Math.Max(
+            (double)App.Current.Resources["MessageContentMaxWidth"] * 1.5,
+            (double)App.Current.Resources["MessageContentMaxWidth"] + ((GridLength)App.Current.Resources["MessageListMinWidth"]).Value);
+        private static double MessageProportionalViewMinWidth => Math.Max(
+            MessageSplitViewMinWidth, ((GridLength)App.Current.Resources["MessageListMinWidth"]).Value * 3);
+
         public ICommand OpenComposeMessageCommand => new RelayCommand(OpenComposeMessage);
 
         public ICommand ShowAllMessagesCommand => new RelayCommand(ShowAllMessages);
@@ -98,11 +111,6 @@ namespace Eppie.App.Views
 
             var app = App.Current as App;
 
-            if (app?.NavigationService is Services.NavigationService navigationService)
-            {
-                navigationService.SetContentFrame(contentFrame);
-            }
-
             if (e.NavigationMode != NavigationMode.Back)
             {
                 ShowAllMessagesCommand.Execute(this);
@@ -121,6 +129,82 @@ namespace Eppie.App.Views
 
                 OpenAddressManagerPaneIfNeeded();
             }
+        }
+
+        protected override void OnNavigatedFrom(NavigationEventArgs e)
+        {
+            CloseMessage();
+            base.OnNavigatedFrom(e);
+        }
+
+        internal async void NavigateContent(Type pageType, object parameter)
+        {
+            try
+            {
+                if (messageFrame.Content is ComposeMessagePage composer)
+                {
+                    var goBack = composer.ViewModel.GoBackCommand;
+                    if (!goBack.CanExecute(null))
+                    {
+                        return;
+                    }
+
+                    await ((IAsyncRelayCommand)goBack).ExecuteAsync(null).ConfigureAwait(true);
+                    if (ReferenceEquals(messageFrame.Content, composer) || !ReferenceEquals(Frame?.Content, this))
+                    {
+                        return;
+                    }
+                }
+
+                var frame = pageType == typeof(MessagePage) || pageType == typeof(ComposeMessagePage)
+                    ? messageFrame : contentFrame;
+                var resetMessageHistory = ReferenceEquals(frame, messageFrame) &&
+                    (pageType == typeof(MessagePage) || messageFrame.Content == null);
+                frame.Navigate(pageType, parameter);
+                if (resetMessageHistory)
+                {
+                    messageFrame.BackStack.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                OnError(ex);
+            }
+        }
+
+        internal bool TryGoBackInContent(Frame frame = null)
+        {
+            frame = frame ?? ActiveContentFrame;
+            if (!CanGoBackInContent(frame))
+            {
+                return false;
+            }
+
+            if (frame.CanGoBack)
+            {
+                frame.GoBack();
+            }
+            else
+            {
+                CloseMessage();
+            }
+
+            return true;
+        }
+
+        private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
+        {
+            if (e.NavigationMode == NavigationMode.New)
+            {
+                CloseMessage();
+            }
+        }
+
+        private void CloseMessage()
+        {
+            messageFrame.Content = null;
+            messageFrame.BackStack.Clear();
+            messageFrame.ForwardStack.Clear();
         }
 
         private void OnNavigationViewItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
@@ -458,7 +542,12 @@ namespace Eppie.App.Views
 
         public override void HandleBack()
         {
-            // Do nothing, disable back navigation on main page
+            if (ActiveContentFrame.Content is FrameworkElement page &&
+                page.DataContext is BaseMessageViewModel viewModel &&
+                viewModel.GoBackCommand.CanExecute(null))
+            {
+                viewModel.GoBackCommand.Execute(null);
+            }
         }
     }
 }
