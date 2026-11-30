@@ -154,7 +154,7 @@ namespace Eppie.App.ViewModels
 
         public new bool IsLocalAIAvailable => IsSelectMessagesMode && AIService.IsAvailable();
 
-        public MessageFilter[] FilterVariants { get; }
+        public MessageFilter[] FilterVariants { get; private set; }
 
         protected IComparer<MessageInfo> MessageComparer => MessageList.ItemsComparer;
 
@@ -180,13 +180,13 @@ namespace Eppie.App.ViewModels
 
         public MessageFilter[] GetFilterVariants()
         {
-            return new MessageFilter[]
+            return FilterVariants ?? (FilterVariants = new MessageFilter[]
             {
                 new AllMessagesFilter(GetLocalizedString("AllMessagesFilterLabel")),
                 new UnreadMessagesFilter(GetLocalizedString("UnreadMessagesFilterLabel")),
                 new FlaggedMessagesFilter(GetLocalizedString("FlaggedMessagesFilterLabel")),
                 new MessagesWithAttachmentsFilter(GetLocalizedString("MessagesWithAttachmentFilterLabel"))
-            };
+            });
         }
 
         public override void OnNavigatedTo(object data)
@@ -344,9 +344,11 @@ namespace Eppie.App.ViewModels
 
         public async Task<IEnumerable<MessageInfo>> LoadMoreItemsAsync(int count, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var lastMessage = LastMessage;
             var messageComparer = MessageComparer;
             var loadedMessages = await LoadMoreMessagesAsync(count, lastMessage, cancellationToken).ConfigureAwait(true);
+            cancellationToken.ThrowIfCancellationRequested();
             if (loadedMessages.Count > 0)
             {
                 LastMessage = loadedMessages[loadedMessages.Count - 1];
