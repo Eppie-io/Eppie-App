@@ -33,6 +33,12 @@ namespace Eppie.App
         {
             try
             {
+                if (_wipeApplicationDataTask != null)
+                {
+                    MainWindow.Activate();
+                    return;
+                }
+
                 MainWindow = new Window();
 
                 var brand = new BrandLoader();
@@ -105,11 +111,6 @@ namespace Eppie.App
         }
 
         private static void SubscribeToPlatformSpecificEvents()
-        {
-
-        }
-
-        private static void InitializeNotifications()
         {
 
         }

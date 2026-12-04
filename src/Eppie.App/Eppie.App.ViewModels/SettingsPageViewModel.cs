@@ -145,8 +145,7 @@ namespace Eppie.App.ViewModels
 
                 if (isConfirmed)
                 {
-                    await Core.ResetApplicationAsync().ConfigureAwait(true);
-                    NavigationService?.NavigateToWelcomePage();
+                    await ApplicationProfileService.WipeApplicationDataAsync().ConfigureAwait(true);
                 }
             }
             catch (Exception e)

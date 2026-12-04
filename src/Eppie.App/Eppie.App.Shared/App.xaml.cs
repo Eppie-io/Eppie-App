@@ -56,7 +56,7 @@ namespace Eppie.App
     /// <summary>
     /// Provides application-specific behavior to supplement the default Application class.
     /// </summary>
-    public partial class App : Application
+    public partial class App : Application, IApplicationProfileService
     {
         private static readonly string DataBaseFileName = "TuviMail.db";
         private static readonly string DataFolder = ApplicationData.Current.LocalFolder.Path;
@@ -71,6 +71,7 @@ namespace Eppie.App
         private const double DefaultScale = 1.0;
         private double? _manualScale;
         private bool _sizeHandlerAttached;
+        private Task _wipeApplicationDataTask;
 
         public static ILoggerFactory LoggerFactory { get; private set; }
         private ILogger<App> Logger { get; set; }
@@ -160,6 +161,14 @@ namespace Eppie.App
             CreatePendingMailtoService();
         }
 
+        private void InitializeNotifications()
+        {
+            RegisterNotificationChannel();
+            NotificationService.SetBadgeNumber(0);
+        }
+
+        partial void RegisterNotificationChannel();
+
         private void CreatePendingMailtoService()
         {
             PendingMailtoService = new Services.PendingMailtoService();
@@ -205,16 +214,6 @@ namespace Eppie.App
                                                                   AuthProvider.GetProtonConfiguration(),
                                                                   LoggerFactory);
             _notificationManager = new NotificationManager(Core, OnError);
-            Core.WipeAllDataNeeded += OnWipeAllDataNeeded;
-        }
-
-        private void DisposeCore()
-        {
-            Core.WipeAllDataNeeded -= OnWipeAllDataNeeded;
-            if (Core is IDisposable d)
-            {
-                d.Dispose();
-            }
         }
 
         private Frame CreateRootFrame()
@@ -253,21 +252,62 @@ namespace Eppie.App
             }
         }
 
-        private async void OnWipeAllDataNeeded(object sender, EventArgs e)
+        async Task<bool> IApplicationProfileService.OpenProfileAsync(string password)
         {
+            if (!await Core.InitializeApplicationAsync(password).ConfigureAwait(true))
+            {
+                return false;
+            }
+
+            _ = _notificationManager.UpdateUnreadEmailsBadgeAsync();
+            return true;
+        }
+
+        Task IApplicationProfileService.WipeApplicationDataAsync() =>
+            _wipeApplicationDataTask ?? (_wipeApplicationDataTask = WipeAndRestartAsync());
+
+        private async Task WipeAndRestartAsync()
+        {
+            await Task.Yield();
+
+            var resetView = new ProfileResetView();
+            MainWindow.Content = new Frame
+            {
+                RequestedTheme = ToElementTheme(LocalSettingsService.Theme),
+                Content = resetView
+            };
+
+            if (AIService is AIService aiService)
+            {
+                aiService.StopReceivingMessages();
+                aiService.ExceptionOccurred -= AIService_ExceptionOccurred;
+            }
+
+            string restartMessageResource = "WipeAllDataFailedText";
             try
             {
-                // Dispose should be before await method 
-                DisposeCore();
-                CreateCore();
-                await RemoveTempFilesAsync().ConfigureAwait(true);
+                using (var core = Core)
+                {
+                    await core.ResetApplicationAsync().ConfigureAwait(true);
+                    restartMessageResource = "WipeAllDataManualRestartText";
+                    try
+                    {
+                        await RemoveTempFilesAsync().ConfigureAwait(true);
+                    }
+                    catch (Exception e)
+                    {
+                        OnError(e);
+                    }
+                }
 
-                CreateAIService();
+                await PlatformTools.RequestApplicationRestartAsync().ConfigureAwait(true);
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                OnError(ex);
+                OnError(e);
             }
+
+            resetView.ShowRestartMessage(restartMessageResource);
         }
 
         private async Task RemoveTempFilesAsync()

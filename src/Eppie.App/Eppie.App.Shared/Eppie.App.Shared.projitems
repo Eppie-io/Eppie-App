@@ -148,6 +148,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Views\PgpKeysPage.xaml.cs">
       <DependentUpon>PgpKeysPage.xaml</DependentUpon>
     </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)Views\ProfileResetView.xaml.cs">
+      <DependentUpon>ProfileResetView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="$(MSBuildThisFileDirectory)Views\ProtonAddressSettingsPage.xaml.cs">
       <DependentUpon>ProtonAddressSettingsPage.xaml</DependentUpon>
     </Compile>
@@ -311,6 +314,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Views\PgpKeysPage.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Views\ProfileResetView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

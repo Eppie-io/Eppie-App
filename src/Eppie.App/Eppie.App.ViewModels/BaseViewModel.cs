@@ -45,6 +45,12 @@ namespace Eppie.App.ViewModels
             CoreProvider = coreProvider;
         }
 
+        protected IApplicationProfileService ApplicationProfileService { get; private set; }
+        public void SetApplicationProfileService(IApplicationProfileService applicationProfileService)
+        {
+            ApplicationProfileService = applicationProfileService;
+        }
+
         protected IAIService AIService { get { return AIServiceProvider(); } }
         private Func<IAIService> AIServiceProvider { get; set; }
         public void SetAIServiceProvider(Func<IAIService> provider)
@@ -216,7 +222,7 @@ namespace Eppie.App.ViewModels
             }
             else
             {
-                await Core.UpdateAccountAsync(account, cancellationToken).ConfigureAwait(true);
+                await Core.UpdateAccountAsync(account, Tuvi.Core.OAuthUpdateMode.PreserveCurrent, cancellationToken).ConfigureAwait(true);
             }
 
             await BackupIfNeededAsync().ConfigureAwait(true);

@@ -17,9 +17,14 @@
 // ---------------------------------------------------------------------------- //
 
 using System;
+using System.Threading.Tasks;
 
 #if WINDOWS_UWP
 using Windows.System.Profile;
+#elif __DESKTOP__
+using System.Diagnostics;
+using System.IO;
+using Microsoft.UI.Xaml;
 #endif
 
 namespace Eppie.App.Helpers
@@ -83,5 +88,34 @@ namespace Eppie.App.Helpers
         static public Platform PlatformMask = (Platform)0xffffffff ^ PlatformGroupMask;
 
         static public Platform CurrentPlatform = PlatformInfo & PlatformMask;
+
+        public static Task RequestApplicationRestartAsync()
+        {
+#if WINDOWS_UWP
+            return Windows.ApplicationModel.Core.CoreApplication.RequestRestartAsync(string.Empty).AsTask();
+#else
+#if __DESKTOP__
+            if (Environment.ProcessPath is not string executable)
+            {
+                return Task.CompletedTask;
+            }
+
+            var startInfo = new ProcessStartInfo(executable);
+            if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase))
+            {
+                startInfo.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
+            }
+
+            using var process = Process.Start(startInfo);
+            if (process is not null)
+            {
+                Application.Current.Exit();
+            }
+#elif !HAS_UNO && !__UNO__
+            Microsoft.Windows.AppLifecycle.AppInstance.Restart(string.Empty);
+#endif
+            return Task.CompletedTask;
+#endif
+        }
     }
 }

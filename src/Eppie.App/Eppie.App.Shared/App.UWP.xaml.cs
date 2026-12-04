@@ -94,7 +94,7 @@ namespace Eppie.App
             Suspending += OnSuspending;
         }
 
-        private async void InitializeNotifications()
+        async partial void RegisterNotificationChannel()
         {
             try
             {
@@ -122,7 +122,7 @@ namespace Eppie.App
                         toastActivationArgs.Argument);
                 }
 
-                if (args is ProtocolActivatedEventArgs protocolArgs)
+                if (_wipeApplicationDataTask == null && args is ProtocolActivatedEventArgs protocolArgs)
                 {
                     HandleProtocolActivation(protocolArgs);
                 }

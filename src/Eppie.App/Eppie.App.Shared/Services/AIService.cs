@@ -62,6 +62,12 @@ namespace Eppie.App.Services
             Storage = Core.GetAIAgentsStorage();
             LoadingModelTask = LoadModelAsync();
         }
+
+        internal void StopReceivingMessages()
+        {
+            Core.MessagesReceived -= OnMessagesReceived;
+        }
+
 #if AI_ENABLED
 
         public async Task<string> ProcessTextAsync(LocalAIAgent agent, string text, CancellationToken cancellationToken, Action<string> onTextUpdate = null)

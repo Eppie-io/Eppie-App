@@ -282,7 +282,7 @@ namespace Eppie.App.ViewModels
                 return false;
             }
 
-            if (!await VerifyApplicationPasswordAsync(PasswordModel.Password.Value).ConfigureAwait(true))
+            if (!await ApplicationProfileService.OpenProfileAsync(PasswordModel.Password.Value).ConfigureAwait(true))
             {
                 PasswordModel.Password.Errors.Add(GetLocalizedString("IncorrectPassword"));
                 return false;
@@ -297,17 +297,12 @@ namespace Eppie.App.ViewModels
             {
                 return false;
             }
-            await Core.ResetApplicationAsync().ConfigureAwait(true);
             if (_seedPhrase != null)
             {
                 await Core.GetSecurityManager().RestoreSeedPhraseAsync(_seedPhrase).ConfigureAwait(true);
                 Array.Clear(_seedPhrase, 0, _seedPhrase.Length); // TODO: make this correctly
             }
-            if (await VerifyApplicationPasswordAsync(PasswordModel.Password.Value).ConfigureAwait(true))
-            {
-                return true;
-            }
-            return false;
+            return await ApplicationProfileService.OpenProfileAsync(PasswordModel.Password.Value).ConfigureAwait(true);
         }
 
         private async Task<bool> ProcessChangePasswordActionAsync()
@@ -347,11 +342,6 @@ namespace Eppie.App.ViewModels
                 return false;
             }
             return true;
-        }
-
-        private Task<bool> VerifyApplicationPasswordAsync(string password)
-        {
-            return Core.InitializeApplicationAsync(password);
         }
 
         private void DoForgotPassword()

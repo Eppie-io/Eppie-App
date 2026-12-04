@@ -578,6 +578,18 @@ You need to enable IMAP for this account first and try again.</value>
     <value>Attention</value>
     <comment>The title of the dialog shown when user wants to wipe all application data</comment>
   </data>
+  <data name="WipeAllDataFailedText" xml:space="preserve">
+    <value>Could not reset the profile. Close and reopen the app.</value>
+    <comment>Shown when resetting the profile fails and a manual restart is needed</comment>
+  </data>
+  <data name="WipeAllDataManualRestartText" xml:space="preserve">
+    <value>Profile reset complete. If the app does not restart, close and reopen it.</value>
+    <comment>Shown after resetting the profile when the app needs to be restarted manually</comment>
+  </data>
+  <data name="WipeAllDataProgressText.Text" xml:space="preserve">
+    <value>Deleting local data…</value>
+    <comment>Shown while local application data is being deleted</comment>
+  </data>
   <data name="NewMessageAdvancedSettings.Header" xml:space="preserve">
     <value>Advanced Settings</value>
     <comment>Section header in the new message window for Advanced Settings.</comment>

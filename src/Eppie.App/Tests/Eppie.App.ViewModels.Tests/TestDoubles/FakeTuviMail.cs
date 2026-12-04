@@ -77,7 +77,6 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
         public event EventHandler<ContactAddedEventArgs>? ContactAdded;
         public event EventHandler<ContactChangedEventArgs>? ContactChanged;
         public event EventHandler<ContactDeletedEventArgs>? ContactDeleted;
-        public event EventHandler<EventArgs>? WipeAllDataNeeded;
 #pragma warning restore CS0067
 
         public void SeedContacts(IEnumerable<Contact> contacts)
@@ -155,7 +154,7 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
             return Task.CompletedTask;
         }
         public Task DeleteAccountAsync(Account account, CancellationToken cancellationToken = default) => throw new NotImplementedException();
-        public Task UpdateAccountAsync(Account account, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task UpdateAccountAsync(Account account, OAuthUpdateMode oauthMode, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task CreateHybridAccountAsync(Account account, CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
         public Task CheckForNewMessagesInFolderAsync(CompositeFolder folder, CancellationToken cancellationToken = default) => throw new NotImplementedException();

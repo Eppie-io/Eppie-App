@@ -35,6 +35,7 @@ namespace Eppie.App.Helpers
             if (Application.Current is App app)
             {
                 viewModel.SetCoreProvider(() => app.Core);
+                viewModel.SetApplicationProfileService(app);
                 viewModel.SetAIServiceProvider(() => app.AIService);
                 viewModel.SetNavigationService(app.NavigationService);
                 viewModel.SetPendingMailtoService(app.PendingMailtoService);

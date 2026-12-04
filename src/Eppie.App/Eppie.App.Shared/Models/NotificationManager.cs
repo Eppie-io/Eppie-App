@@ -17,6 +17,7 @@
 // ---------------------------------------------------------------------------- //
 
 using System;
+using System.Threading.Tasks;
 using Eppie.App.Services;
 using Tuvi.Core;
 using Tuvi.Core.Entities;
@@ -36,28 +37,22 @@ namespace Eppie.App.Models
             Core.UnreadMessagesReceived += OnUnreadMessagesReceived;
             Core.MessagesIsReadChanged += OnMessagesIsReadChanged;
             Core.MessageDeleted += OnMessageDeleted;
-            Core.WipeAllDataNeeded += OnWipeAllDataNeeded;
             Core.AccountDeleted += OnAccountDeleted;
         }
 
         private void OnAccountDeleted(object sender, AccountEventArgs e)
         {
-            UpdateUnreadEmailsBadge();
-        }
-
-        private void OnWipeAllDataNeeded(object sender, EventArgs e)
-        {
-            NotificationService.SetBadgeNumber(0);
+            _ = UpdateUnreadEmailsBadgeAsync();
         }
 
         private void OnMessagesIsReadChanged(object sender, MessagesAttributeChangedEventArgs e)
         {
-            UpdateUnreadEmailsBadge();
+            _ = UpdateUnreadEmailsBadgeAsync();
         }
 
         private void OnUnreadMessagesReceived(object sender, UnreadMessagesReceivedEventArgs e)
         {
-            UpdateUnreadEmailsBadge();
+            _ = UpdateUnreadEmailsBadgeAsync();
 
             if (e.Folder.IsInbox)
             {
@@ -68,10 +63,10 @@ namespace Eppie.App.Models
 
         private void OnMessageDeleted(object sender, MessageDeletedEventArgs e)
         {
-            UpdateUnreadEmailsBadge();
+            _ = UpdateUnreadEmailsBadgeAsync();
         }
 
-        private async void UpdateUnreadEmailsBadge()
+        internal async Task UpdateUnreadEmailsBadgeAsync()
         {
             try
             {
