@@ -70,11 +70,6 @@ namespace Eppie.App.Services
             Navigate(typeof(SeedRestorePage));
         }
 
-        public void NavigateToSeedRestorer(SeedRestoreActions action)
-        {
-            Navigate(typeof(SeedRestorePage), action);
-        }
-
         public void NavigateToPasswordManager(PasswordActions action)
         {
             Navigate(typeof(PasswordPage), action);

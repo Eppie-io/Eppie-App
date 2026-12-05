@@ -34,6 +34,7 @@ namespace Eppie.App.ViewModels.Services
         Task ShowPgpPublicKeyImportErrorMessageAsync(string detailedReason, string fileName);
 
         Task<bool> ShowWipeAllDataDialogAsync();
+        Task<bool> ShowForgotPasswordDialogAsync();
         Task<bool> ShowRemoveAccountDialogAsync();
         Task<bool> ShowRemoveAIAgentDialogAsync();
         Task<bool> ShowRemovePgpKeyDialogAsync();

@@ -570,6 +570,9 @@ You need to enable IMAP for this account first and try again.</value>
     <value>This action will completely wipe all local application data.</value>
     <comment>Dialog message shown when user wants to wipe all application data</comment>
   </data>
+  <data name="ForgotPasswordWipeDataMessage" xml:space="preserve">
+    <value>Continue only if you have your seed phrase. The app will delete all local data and restart. After restart, choose Connect account.</value>
+  </data>
   <data name="WipeAllDataDialogRejectText" xml:space="preserve">
     <value>Cancel</value>
     <comment>Cancel button text for dialog shown when user wants to wipe all application data</comment>

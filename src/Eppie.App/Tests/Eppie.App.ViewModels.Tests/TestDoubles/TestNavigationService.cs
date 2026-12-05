@@ -94,12 +94,6 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
             Navigate(Page.SeedRestorer);
         }
 
-        public void NavigateToSeedRestorer(SeedRestoreActions action)
-        {
-            Navigate(Page.SeedRestorer, action);
-
-        }
-
         public void NavigateToPasswordManager(PasswordActions action)
         {
             Navigate(Page.PasswordManager, action);

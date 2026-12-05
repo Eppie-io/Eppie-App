@@ -44,6 +44,7 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
         public Task ShowPgpUnknownPublicKeyAlgorithmMessageAsync(string fileName) => throw new NotImplementedException();
         public Task ShowPgpPublicKeyImportErrorMessageAsync(string detailedReason, string fileName) => throw new NotImplementedException();
         public Task<bool> ShowWipeAllDataDialogAsync() => throw new NotImplementedException();
+        public Task<bool> ShowForgotPasswordDialogAsync() => throw new NotImplementedException();
         public Task<bool> ShowRemoveAccountDialogAsync() => throw new NotImplementedException();
         public Task<bool> ShowRemoveAIAgentDialogAsync() => throw new NotImplementedException();
         public Task<bool> ShowRemovePgpKeyDialogAsync() => throw new NotImplementedException();

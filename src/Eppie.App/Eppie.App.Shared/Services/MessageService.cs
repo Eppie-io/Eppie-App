@@ -472,11 +472,15 @@ namespace Eppie.App.Services
                 StringProvider.GetString("MsgBtnOk"));
         }
 
-        public Task<bool> ShowWipeAllDataDialogAsync()
+        public Task<bool> ShowWipeAllDataDialogAsync() => ShowWipeConfirmationAsync("WipeAllDataDialogMessage");
+
+        public Task<bool> ShowForgotPasswordDialogAsync() => ShowWipeConfirmationAsync("ForgotPasswordWipeDataMessage");
+
+        private Task<bool> ShowWipeConfirmationAsync(string messageResourceKey)
         {
             return ShowDialogAsync(
                 StringProvider.GetString("WipeAllDataDialogTitle"),
-                StringProvider.GetString("WipeAllDataDialogMessage"),
+                StringProvider.GetString(messageResourceKey),
                 StringProvider.GetString("WipeAllDataDialogAcceptText"),
                 StringProvider.GetString("WipeAllDataDialogRejectText"));
         }

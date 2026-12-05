@@ -30,7 +30,6 @@ namespace Eppie.App.ViewModels.Services
 
         void NavigateToSeedGenerator();
         void NavigateToSeedRestorer();
-        void NavigateToSeedRestorer(SeedRestoreActions action);
 
         void NavigateToPasswordManager(PasswordActions action);
         void NavigateToPasswordManager(PasswordStartContext context);

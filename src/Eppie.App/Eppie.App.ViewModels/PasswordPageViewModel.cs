@@ -171,7 +171,7 @@ namespace Eppie.App.ViewModels
 
         public IRelayCommand ApplyCommand { get; }
 
-        public ICommand ForgotPasswordCommand => new RelayCommand(DoForgotPassword);
+        public ICommand ForgotPasswordCommand => new AsyncRelayCommand(ForgotPasswordAsync);
 
         public ICommand CancelCommand => new RelayCommand(DoCancel);
 
@@ -238,6 +238,21 @@ namespace Eppie.App.ViewModels
                     {
                         NavigationService?.NavigateToMainPage();
                     }
+                }
+            }
+            catch (Exception e)
+            {
+                OnError(e);
+            }
+        }
+
+        private async Task ForgotPasswordAsync()
+        {
+            try
+            {
+                if (await MessageService.ShowForgotPasswordDialogAsync().ConfigureAwait(true))
+                {
+                    await ApplicationProfileService.WipeApplicationDataAsync().ConfigureAwait(true);
                 }
             }
             catch (Exception e)
@@ -342,11 +357,6 @@ namespace Eppie.App.ViewModels
                 return false;
             }
             return true;
-        }
-
-        private void DoForgotPassword()
-        {
-            NavigationService?.NavigateToSeedRestorer(SeedRestoreActions.ResetPassword);
         }
 
         private void DoCancel()

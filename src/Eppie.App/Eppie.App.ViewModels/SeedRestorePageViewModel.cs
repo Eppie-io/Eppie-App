@@ -29,16 +29,8 @@ using Tuvi.Core;
 
 namespace Eppie.App.ViewModels
 {
-    public enum SeedRestoreActions
-    {
-        Restore,
-        ResetPassword
-    }
-
     public class SeedRestorePageViewModel : PageViewModel
     {
-        private SeedRestoreActions _action = SeedRestoreActions.Restore;
-
         private SeedPhraseModel seedPhrase;
         [CustomValidation(typeof(SeedRestorePageViewModel), nameof(ClearValidationErrors))]
         [CustomValidation(typeof(SeedRestorePageViewModel), nameof(ValidateSeedWordsAreNotEmpty))]
@@ -89,11 +81,6 @@ namespace Eppie.App.ViewModels
 
         public override void OnNavigatedTo(object data)
         {
-            if (data is SeedRestoreActions action)
-            {
-                _action = action;
-            }
-
             BackCommand.NotifyCanExecuteChanged();
 
             SecurityManager = Core.GetSecurityManager();
