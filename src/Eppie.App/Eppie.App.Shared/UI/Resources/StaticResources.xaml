@@ -12,6 +12,8 @@
     <models:BrandResource x:Key="Brand" />
 
     <x:Double x:Key="Int32MaxValue">2147483647</x:Double>
+    <x:Double x:Key="MessageContentMaxWidth">896</x:Double>
+    <GridLength x:Key="MessageListMinWidth">648</GridLength>
 
     <x:Boolean x:Key="FalseValue">False</x:Boolean>
     <x:Boolean x:Key="TrueValue">True</x:Boolean>
