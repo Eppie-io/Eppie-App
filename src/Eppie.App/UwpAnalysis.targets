@@ -1,0 +1,13 @@
+<Project>
+  <!-- NuGet uses a three-part UAP version for dependency analysis outside Windows. -->
+  <PropertyGroup>
+    <TargetFramework>uap$([System.Version]::Parse('$(TargetPlatformMinVersion)').ToString(3))</TargetFramework>
+    <TargetFrameworkIdentifier>UAP</TargetFrameworkIdentifier>
+    <TargetFrameworkVersion>v$(TargetPlatformMinVersion)</TargetFrameworkVersion>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- Resolving Windows SDK extensions requires Windows; keep NuGet and project references. -->
+  <ItemGroup>
+    <SDKReference Remove="@(SDKReference)" />
+  </ItemGroup>
+</Project>
