@@ -47,10 +47,10 @@
                     <TextBlock x:Uid="SupportDevelopmentText" TextWrapping="Wrap" />
                     <TextBlock x:Uid="SupportDevelopmentStoreProvider"
                                TextWrapping="Wrap"
-                               Visibility="{x:Bind IsStorePaymentProcessor, Mode=OneTime}" />
+                               Visibility="{x:Bind IsStorePaymentProcessor, Mode=OneWay}" />
                     <TextBlock x:Uid="SupportDevelopmentGitHubProvider"
                                TextWrapping="Wrap"
-                               Visibility="{x:Bind IsStorePaymentProcessor, Mode=OneTime, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                               Visibility="{x:Bind IsStorePaymentProcessor, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal">
