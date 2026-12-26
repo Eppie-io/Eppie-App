@@ -122,10 +122,17 @@
     <None Include="..\Eppie.App.Shared\Views\*.xaml" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('windows10'))">
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
     <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
     <PackageReference Include="CommunityToolkit.WinUI.Triggers" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
+    <PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" />
+    <PackageReference Include="CommunityToolkit.Uno.Extensions" />
+    <PackageReference Include="CommunityToolkit.Uno.Triggers" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Enrichers.Environment" />

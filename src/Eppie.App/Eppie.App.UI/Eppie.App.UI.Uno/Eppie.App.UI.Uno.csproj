@@ -62,10 +62,15 @@
     <ProjectReference Include="..\..\Eppie.App.ViewModels\Eppie.App.ViewModels.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('windows10'))">
     <PackageReference Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" />
     <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
     <PackageReference Include="CommunityToolkit.WinUI.Triggers" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
+    <PackageReference Include="CommunityToolkit.Uno.Controls.TokenizingTextBox" />
+    <PackageReference Include="CommunityToolkit.Uno.Extensions" />
+    <PackageReference Include="CommunityToolkit.Uno.Triggers" />
   </ItemGroup>
   <ItemGroup>
     <!-- Add packages with conditions here. -->
