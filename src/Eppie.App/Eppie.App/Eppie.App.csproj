@@ -35,6 +35,13 @@
     <WarningsNotAsErrors>$(WarningsNotAsErrors);CA1016</WarningsNotAsErrors>
 
     <!--
+      Todo: Remove it when an Uno.Sdk release includes https://github.com/unoplatform/uno/commit/b57955a5cbc7b14b57778c19963e0ed561ed2b8b
+            The generated BindableMetadata.g.cs creates activators for every referenced bindable type, including
+            the trim-unsafe XAML Behaviors types (e.g. EventTriggerBehavior, CallMethodAction), which reports IL2026.
+    -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2026</WarningsNotAsErrors>
+
+    <!--
       If you encounter this error message:
 
         error NETSDK1148: A referenced assembly was compiled using a newer version of Microsoft.Windows.SDK.NET.dll.
