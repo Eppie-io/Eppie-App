@@ -14,6 +14,10 @@
 
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="CommunityToolkit.Uno.Controls.Primitives" Version="9.0.261223-preview1" />
+    <PackageVersion Include="CommunityToolkit.Uno.Controls.TokenizingTextBox" Version="9.0.261223-preview1" />
+    <PackageVersion Include="CommunityToolkit.Uno.Extensions" Version="9.0.261223-preview1" />
+    <PackageVersion Include="CommunityToolkit.Uno.Triggers" Version="9.0.261223-preview1" />
     <PackageVersion Include="CommunityToolkit.Uwp.Controls.Primitives" Version="8.3.261208" />
     <PackageVersion Include="CommunityToolkit.Uwp.Controls.TokenizingTextBox" Version="8.3.261208" />
     <PackageVersion Include="CommunityToolkit.Uwp.Extensions" Version="8.3.261208" />
@@ -54,7 +58,7 @@
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Sinks.Xamarin" Version="1.0.0" />
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
-    <PackageVersion Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="2.4.2" />
+    <PackageVersion Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.1.0-preview2-uno.2" />
   </ItemGroup>
 
   <ItemGroup>

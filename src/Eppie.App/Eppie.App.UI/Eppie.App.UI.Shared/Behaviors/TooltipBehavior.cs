@@ -43,11 +43,7 @@ namespace Eppie.App.UI.Behaviors
     }
 
     public interface ITooltipSource<T> : ITooltipSource
-#if HAS_UNO
-        where T : class, DependencyObject
-#else
         where T : DependencyObject
-#endif
     {
         T Source { get; set; }
     }
@@ -153,11 +149,7 @@ namespace Eppie.App.UI.Behaviors
 
 
     public class TooltipBehavior<T, TSource> : Behavior<T>
-#if HAS_UNO
-        where T : class, DependencyObject
-#else
         where T : DependencyObject
-#endif
         where TSource : class, ITooltipSource<T>, new()
 
     {
