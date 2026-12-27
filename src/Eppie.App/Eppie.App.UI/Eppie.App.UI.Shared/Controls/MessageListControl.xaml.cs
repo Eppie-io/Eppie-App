@@ -26,9 +26,11 @@ using Windows.ApplicationModel.DataTransfer;
 #if WINDOWS_UWP
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Data;
 #else
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 #endif
 
 namespace Eppie.App.UI.Controls
@@ -42,7 +44,30 @@ namespace Eppie.App.UI.Controls
             set { SetValue(MessagesProperty, value); }
         }
         public static readonly DependencyProperty MessagesProperty =
-            DependencyProperty.Register(nameof(Messages), typeof(ManagedCollection<MessageInfo>), typeof(MessageListControl), new PropertyMetadata(null));
+            DependencyProperty.Register(nameof(Messages), typeof(ManagedCollection<MessageInfo>), typeof(MessageListControl), new PropertyMetadata(null, OnMessagesChanged));
+
+        private static async void OnMessagesChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (!(e.NewValue is ManagedCollection<MessageInfo> messages) || messages.Count > 0 ||
+                !(messages is ISupportIncrementalLoading source) || !source.HasMoreItems)
+            {
+                return;
+            }
+
+            try
+            {
+                // The cached ListView may still be completing a load from its previous source.
+                await source.LoadMoreItemsAsync(0);
+            }
+            catch (OperationCanceledException)
+            {
+                // Navigation away cancels the initial load.
+            }
+            catch (Exception ex)
+            {
+                ((MessageListControl)sender).OnError(ex);
+            }
+        }
 
         public ICommand MessageClickCommand
         {
