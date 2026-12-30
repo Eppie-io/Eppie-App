@@ -198,6 +198,9 @@ namespace Eppie.App.Services
                     using (var fileStream = await file.OpenAsync(FileAccessMode.ReadWrite))
                     {
                         await fileStream.WriteAsync(data.AsBuffer());
+
+                        // Uno: the browser stream does not wait for the data to be written when it is disposed
+                        await fileStream.FlushAsync();
                     }
                 }
                 catch (Exception)
@@ -229,6 +232,10 @@ namespace Eppie.App.Services
                     }
 
                     await source.DeleteAsync();
+#elif HAS_UNO
+                    // Uno: MoveAndReplaceAsync deletes the target file before moving the source file,
+                    // so the target file would be lost if the move fails
+                    File.Move(source.Path, target.Path, overwrite: true);
 #else
                     await source.MoveAndReplaceAsync(target);
 #endif
