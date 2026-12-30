@@ -259,18 +259,28 @@ namespace Eppie.App.ViewModels
 
                 var files = GetFilesToSave();
                 var existingFiles = new List<string>();
+                var failedFiles = new List<string>();
 
                 foreach (var fileName in files.Keys)
                 {
-                    if (await folder.ItemExistsAsync(fileName).ConfigureAwait(true))
+                    try
                     {
-                        existingFiles.Add(fileName);
+                        if (await folder.ItemExistsAsync(fileName).ConfigureAwait(true))
+                        {
+                            existingFiles.Add(fileName);
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // The name may be not allowed by the file system, the other files can still be saved
+                        failedFiles.Add(fileName);
                     }
                 }
 
+                failedFiles.ForEach(fileName => files.Remove(fileName));
+
                 bool replaceExisting = existingFiles.Count > 0
                                        && await MessageService.ShowReplaceFilesDialogAsync(existingFiles).ConfigureAwait(true);
-                var failedFiles = new List<string>();
 
                 foreach (var file in files)
                 {
