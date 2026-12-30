@@ -16,6 +16,7 @@
 //                                                                              //
 // ---------------------------------------------------------------------------- //
 
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Tuvi.Core.Entities;
@@ -38,6 +39,9 @@ namespace Eppie.App.ViewModels.Services
         Task<bool> ShowRemoveAIAgentDialogAsync();
         Task<bool> ShowRemovePgpKeyDialogAsync();
         Task<bool> ShowRequestReviewMessageAsync();
+        Task<bool> ShowReplaceFilesDialogAsync(IEnumerable<string> fileNames);
+
+        Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames);
 
         Task ShowNeedToCreateSeedPhraseMessageAsync();
 

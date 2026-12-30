@@ -53,6 +53,20 @@ namespace Eppie.App.Services
             await SaveDataToTempFileAndOpenAsync(fileName, data).ConfigureAwait(true);
         }
 
+        public async Task<IDestinationFolder> SelectDestinationFolderAsync()
+        {
+            FolderPicker folderPicker = FolderPickerBuilder.CreateBuilder(App.MainWindow)
+                                                           .Configure((picker) =>
+                                                           {
+                                                               picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
+                                                               picker.FileTypeFilter.Add("*");
+                                                           })
+                                                           .Build();
+
+            StorageFolder folder = await folderPicker.PickSingleFolderAsync();
+            return folder is null ? null : new DestinationFolder(folder);
+        }
+
         private static async Task SaveDataToFileAsync(string fileName, byte[] data)
         {
             var normalizedFileName = AttachmentFileNameNormalizer.Normalize(fileName);
@@ -158,6 +172,32 @@ namespace Eppie.App.Services
                 }
 
                 return null;
+            }
+        }
+
+        private sealed class DestinationFolder : IDestinationFolder
+        {
+            private readonly StorageFolder _folder;
+
+            public DestinationFolder(StorageFolder folder)
+            {
+                _folder = folder;
+            }
+
+            public async Task<bool> ItemExistsAsync(string fileName)
+            {
+                return await _folder.TryGetItemAsync(fileName) != null;
+            }
+
+            public async Task SaveFileAsync(string fileName, byte[] data, bool replaceExisting)
+            {
+                var collisionOption = replaceExisting ? CreationCollisionOption.ReplaceExisting : CreationCollisionOption.FailIfExists;
+                var file = await _folder.CreateFileAsync(fileName, collisionOption);
+
+                using (var fileStream = await file.OpenAsync(FileAccessMode.ReadWrite))
+                {
+                    await fileStream.WriteAsync(data.AsBuffer());
+                }
             }
         }
     }

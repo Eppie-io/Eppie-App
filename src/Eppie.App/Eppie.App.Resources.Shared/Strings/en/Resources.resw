@@ -2140,4 +2140,36 @@ Example tooltip: "From: alice@example.com"</comment>
     <value>Message includes attachments</value>
     <comment>Tooltip for attachments in the message information block</comment>
   </data>
+  <data name="SaveAllAttachmentsUICommand.Label" xml:space="preserve">
+    <value>Save all</value>
+    <comment>Label for the command that saves all attachments of the message to a folder</comment>
+  </data>
+  <data name="SaveAllAttachmentsUICommand.Description" xml:space="preserve">
+    <value>Save all attachments to a folder</value>
+    <comment>Tooltip for the command that saves all attachments of the message to a folder</comment>
+  </data>
+  <data name="ReplaceFilesDialogTitle" xml:space="preserve">
+    <value>Replace files?</value>
+    <comment>The title of the dialog shown when saved attachments already exist in the selected folder</comment>
+  </data>
+  <data name="ReplaceFilesDialogMessage" xml:space="preserve">
+    <value>The selected folder already contains these files:</value>
+    <comment>Dialog message shown when saved attachments already exist in the selected folder. It is followed by a list of file names</comment>
+  </data>
+  <data name="ReplaceFilesDialogAcceptText" xml:space="preserve">
+    <value>Replace</value>
+    <comment>Accept button text for dialog shown when saved attachments already exist in the selected folder</comment>
+  </data>
+  <data name="ReplaceFilesDialogRejectText" xml:space="preserve">
+    <value>Skip</value>
+    <comment>Button text for keeping the existing files and saving only the other attachments</comment>
+  </data>
+  <data name="AttachmentsNotSavedTitle" xml:space="preserve">
+    <value>Some attachments were not saved</value>
+    <comment>The title of the message shown when some attachments could not be saved</comment>
+  </data>
+  <data name="AttachmentsNotSavedMessage" xml:space="preserve">
+    <value>These files could not be saved:</value>
+    <comment>Message shown when some attachments could not be saved. It is followed by a list of file names</comment>
+  </data>
 </root>

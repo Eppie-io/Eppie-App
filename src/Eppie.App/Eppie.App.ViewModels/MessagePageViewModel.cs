@@ -24,7 +24,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
+using Eppie.App.Common;
 using Eppie.App.ViewModels.Common;
+using Eppie.App.ViewModels.Services;
 using Tuvi.Core.Entities;
 
 namespace Eppie.App.ViewModels
@@ -107,6 +109,9 @@ namespace Eppie.App.ViewModels
         public ICommand MarkMessageAsUnreadCommand => new AsyncRelayCommand(MarkMessageAsUnreadAsync);
         public ICommand FlagMessageCommand => new AsyncRelayCommand(FlagMessageAsync);
         public ICommand UnflagMessageCommand => new AsyncRelayCommand(UnflagMessageAsync);
+        public ICommand SaveAllAttachmentsCommand => new AsyncRelayCommand<IFileOperationProvider>(SaveAllAttachmentsAsync);
+
+        public bool HasMultipleAttachments => Attachments.Count > 1;
 
         public override void OnNavigatedTo(object data)
         {
@@ -234,6 +239,90 @@ namespace Eppie.App.ViewModels
                     .ToList<Attachment>();
 
             AddAttachments(attachments);
+            OnPropertyChanged(nameof(HasMultipleAttachments));
+        }
+
+        private async Task SaveAllAttachmentsAsync(IFileOperationProvider fileOperationProvider)
+        {
+            try
+            {
+                if (fileOperationProvider is null)
+                {
+                    throw new ArgumentNullException(nameof(fileOperationProvider));
+                }
+
+                IDestinationFolder folder = await fileOperationProvider.SelectDestinationFolderAsync().ConfigureAwait(true);
+                if (folder is null)
+                {
+                    return;
+                }
+
+                var files = GetFilesToSave();
+                var existingFiles = new List<string>();
+
+                foreach (var fileName in files.Keys)
+                {
+                    if (await folder.ItemExistsAsync(fileName).ConfigureAwait(true))
+                    {
+                        existingFiles.Add(fileName);
+                    }
+                }
+
+                bool replaceExisting = existingFiles.Count > 0
+                                       && await MessageService.ShowReplaceFilesDialogAsync(existingFiles).ConfigureAwait(true);
+                var failedFiles = new List<string>();
+
+                foreach (var file in files)
+                {
+                    bool exists = existingFiles.Contains(file.Key);
+                    if (exists && !replaceExisting)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        await folder.SaveFileAsync(file.Key, file.Value, exists).ConfigureAwait(true);
+                    }
+                    catch (Exception)
+                    {
+                        // One failed file should not prevent the others from being saved
+                        failedFiles.Add(file.Key);
+                    }
+                }
+
+                if (failedFiles.Count > 0)
+                {
+                    await MessageService.ShowAttachmentsNotSavedMessageAsync(failedFiles).ConfigureAwait(true);
+                }
+            }
+            catch (Exception e)
+            {
+                OnError(e);
+            }
+        }
+
+        /// <summary>
+        /// Attachments can have the same name, so a number is added to keep all of them: "file.txt", "file (2).txt".
+        /// </summary>
+        private Dictionary<string, byte[]> GetFilesToSave()
+        {
+            var files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var attachment in Attachments)
+            {
+                string originalName = AttachmentFileNameNormalizer.Normalize(attachment.FileName);
+                string fileName = originalName;
+
+                for (int number = 2; files.ContainsKey(fileName); number++)
+                {
+                    fileName = $"{Path.GetFileNameWithoutExtension(originalName)} ({number}){Path.GetExtension(originalName)}";
+                }
+
+                files.Add(fileName, attachment.Data);
+            }
+
+            return files;
         }
     }
 }

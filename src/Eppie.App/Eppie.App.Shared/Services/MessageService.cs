@@ -17,6 +17,7 @@
 // ---------------------------------------------------------------------------- //
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -506,6 +507,23 @@ namespace Eppie.App.Services
                 StringProvider.GetString("RemovePgpKeyDialogMessage"),
                 StringProvider.GetString("RemovePgpKeyDialogAcceptText"),
                 StringProvider.GetString("RemovePgpKeyDialogRejectText"));
+        }
+
+        public Task<bool> ShowReplaceFilesDialogAsync(IEnumerable<string> fileNames)
+        {
+            return ShowDialogAsync(
+                StringProvider.GetString("ReplaceFilesDialogTitle"),
+                $"{StringProvider.GetString("ReplaceFilesDialogMessage")}\n\n{string.Join("\n", fileNames)}",
+                StringProvider.GetString("ReplaceFilesDialogAcceptText"),
+                StringProvider.GetString("ReplaceFilesDialogRejectText"));
+        }
+
+        public Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames)
+        {
+            return ShowInfoMessageAsync(
+                StringProvider.GetString("AttachmentsNotSavedTitle"),
+                $"{StringProvider.GetString("AttachmentsNotSavedMessage")}\n\n{string.Join("\n", fileNames)}",
+                StringProvider.GetString("MsgBtnOk"));
         }
 
         public Task<bool> ShowRequestReviewMessageAsync()
