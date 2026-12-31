@@ -2148,21 +2148,21 @@ Example tooltip: "From: alice@example.com"</comment>
     <value>Save all attachments to a folder</value>
     <comment>Tooltip for the command that saves all attachments of the message to a folder</comment>
   </data>
-  <data name="ReplaceFilesDialogTitle" xml:space="preserve">
-    <value>Replace files?</value>
-    <comment>The title of the dialog shown when saved attachments already exist in the selected folder</comment>
+  <data name="ChooseAnotherFolderDialogTitle" xml:space="preserve">
+    <value>Choose another folder</value>
+    <comment>The title of the dialog shown when files with the names of the attachments already exist in the selected folder</comment>
   </data>
-  <data name="ReplaceFilesDialogMessage" xml:space="preserve">
-    <value>The selected folder already contains these files:</value>
-    <comment>Dialog message shown when saved attachments already exist in the selected folder. It is followed by a list of file names</comment>
+  <data name="ChooseAnotherFolderDialogMessage" xml:space="preserve">
+    <value>Nothing was saved, because the selected folder already contains these files:</value>
+    <comment>Dialog message shown when files with the names of the attachments already exist in the selected folder. It is followed by a list of file names</comment>
   </data>
-  <data name="ReplaceFilesDialogAcceptText" xml:space="preserve">
-    <value>Replace</value>
-    <comment>Accept button text for dialog shown when saved attachments already exist in the selected folder</comment>
+  <data name="ChooseAnotherFolderDialogAcceptText" xml:space="preserve">
+    <value>Choose folder</value>
+    <comment>Accept button text for the dialog. It opens the folder selection again</comment>
   </data>
-  <data name="ReplaceFilesDialogRejectText" xml:space="preserve">
-    <value>Skip</value>
-    <comment>Button text for keeping the existing files and saving only the other attachments</comment>
+  <data name="ChooseAnotherFolderDialogRejectText" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button text for the dialog. No attachments are saved</comment>
   </data>
   <data name="AttachmentsNotSavedTitle" xml:space="preserve">
     <value>Some attachments were not saved</value>

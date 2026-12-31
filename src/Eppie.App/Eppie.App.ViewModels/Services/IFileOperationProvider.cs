@@ -16,7 +16,6 @@
 //                                                                              //
 // ---------------------------------------------------------------------------- //
 
-using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -43,38 +42,6 @@ namespace Eppie.App.ViewModels.Services
         /// Store <paramref name="data"/> to a new file. Fails when the item already exists, a partly written file is removed.
         /// </summary>
         Task WriteNewFileAsync(string fileName, byte[] data);
-
-        /// <summary>
-        /// Replace the existing file <paramref name="fileName"/> with the file <paramref name="sourceFileName"/> from the same folder.
-        /// If it fails, the source file is removed only when the existing file is still intact.
-        /// </summary>
-        Task ReplaceFileAsync(string sourceFileName, string fileName);
-    }
-
-    public static class DestinationFolderExtensions
-    {
-        /// <summary>
-        /// Store <paramref name="data"/> to the file in the folder.
-        /// </summary>
-        /// <param name="replaceExisting">If false, the operation fails when the file already exists.</param>
-        public static async Task SaveFileAsync(this IDestinationFolder folder, string fileName, byte[] data, bool replaceExisting)
-        {
-            if (folder is null)
-            {
-                throw new ArgumentNullException(nameof(folder));
-            }
-
-            if (!replaceExisting)
-            {
-                await folder.WriteNewFileAsync(fileName, data).ConfigureAwait(true);
-                return;
-            }
-
-            // The existing file is not touched until the new content is completely written
-            string temporaryFileName = $"{Guid.NewGuid():N}.tmp";
-            await folder.WriteNewFileAsync(temporaryFileName, data).ConfigureAwait(true);
-            await folder.ReplaceFileAsync(temporaryFileName, fileName).ConfigureAwait(true);
-        }
     }
 
     public interface IFileOperationProvider

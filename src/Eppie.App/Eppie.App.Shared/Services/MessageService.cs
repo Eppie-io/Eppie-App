@@ -509,13 +509,13 @@ namespace Eppie.App.Services
                 StringProvider.GetString("RemovePgpKeyDialogRejectText"));
         }
 
-        public Task<bool> ShowReplaceFilesDialogAsync(IEnumerable<string> fileNames)
+        public Task<bool> ShowChooseAnotherFolderDialogAsync(IEnumerable<string> fileNames)
         {
             return ShowDialogAsync(
-                StringProvider.GetString("ReplaceFilesDialogTitle"),
-                $"{StringProvider.GetString("ReplaceFilesDialogMessage")}\n\n{string.Join("\n", fileNames)}",
-                StringProvider.GetString("ReplaceFilesDialogAcceptText"),
-                StringProvider.GetString("ReplaceFilesDialogRejectText"));
+                StringProvider.GetString("ChooseAnotherFolderDialogTitle"),
+                $"{StringProvider.GetString("ChooseAnotherFolderDialogMessage")}\n\n{string.Join("\n", fileNames)}",
+                StringProvider.GetString("ChooseAnotherFolderDialogAcceptText"),
+                StringProvider.GetString("ChooseAnotherFolderDialogRejectText"));
         }
 
         public Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames)

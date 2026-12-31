@@ -39,7 +39,7 @@ namespace Eppie.App.ViewModels.Services
         Task<bool> ShowRemoveAIAgentDialogAsync();
         Task<bool> ShowRemovePgpKeyDialogAsync();
         Task<bool> ShowRequestReviewMessageAsync();
-        Task<bool> ShowReplaceFilesDialogAsync(IEnumerable<string> fileNames);
+        Task<bool> ShowChooseAnotherFolderDialogAsync(IEnumerable<string> fileNames);
 
         Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames);
 

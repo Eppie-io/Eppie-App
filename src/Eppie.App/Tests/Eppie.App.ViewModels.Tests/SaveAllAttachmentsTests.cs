@@ -32,8 +32,6 @@ namespace Eppie.App.ViewModels.Tests
             public Dictionary<string, byte[]> Files { get; } = new Dictionary<string, byte[]>();
             public string? FailingFile { get; set; }
             public string? FailingLookup { get; set; }
-            public byte[]? FailingData { get; set; }
-            public bool FailOnReplace { get; set; }
 
             public Task<bool> ItemExistsAsync(string fileName)
             {
@@ -42,7 +40,7 @@ namespace Eppie.App.ViewModels.Tests
 
             public Task WriteNewFileAsync(string fileName, byte[] data)
             {
-                if (fileName == FailingFile || data == FailingData || Files.ContainsKey(fileName))
+                if (fileName == FailingFile || Files.ContainsKey(fileName))
                 {
                     throw new IOException(fileName);
                 }
@@ -50,26 +48,18 @@ namespace Eppie.App.ViewModels.Tests
                 Files.Add(fileName, data);
                 return Task.CompletedTask;
             }
-
-            public Task ReplaceFileAsync(string sourceFileName, string fileName)
-            {
-                Files.Remove(sourceFileName, out var data);
-                if (FailOnReplace)
-                {
-                    throw new IOException(fileName);
-                }
-
-                Assert.That(Files.ContainsKey(fileName), "The existing file should be kept until it is replaced");
-                Files[fileName] = data!;
-                return Task.CompletedTask;
-            }
         }
 
         private sealed class FakeFileOperationProvider : IFileOperationProvider
         {
-            public IDestinationFolder? Folder { get; set; }
+            private readonly Queue<IDestinationFolder?> _folders;
 
-            public Task<IDestinationFolder> SelectDestinationFolderAsync() => Task.FromResult(Folder!);
+            public FakeFileOperationProvider(params IDestinationFolder?[] folders)
+            {
+                _folders = new Queue<IDestinationFolder?>(folders);
+            }
+
+            public Task<IDestinationFolder> SelectDestinationFolderAsync() => Task.FromResult(_folders.Dequeue()!);
 
             public Task<IEnumerable<AttachedFileInfo>> LoadFilesAsync() => throw new NotImplementedException();
             public Task SaveToFileAsync(byte[] data, string fileName) => throw new NotImplementedException();
@@ -88,13 +78,18 @@ namespace Eppie.App.ViewModels.Tests
         public void SetUp()
         {
             _folder = new FakeFolder();
-            _messages.ReplaceFilesDialogResult = false;
-            _messages.FilesToReplace.Clear();
+            _messages.ChooseAnotherFolderDialogResult = false;
+            _messages.ConflictingFiles.Clear();
             _messages.NotSavedAttachments.Clear();
             _errors.Errors.Clear();
         }
 
-        private async Task SaveAllAsync(IDestinationFolder? folder, params (string? Name, byte[] Data)[] attachments)
+        private Task SaveAllAsync(IDestinationFolder? folder, params (string? Name, byte[] Data)[] attachments)
+        {
+            return SaveAllAsync(new FakeFileOperationProvider(folder), attachments);
+        }
+
+        private async Task SaveAllAsync(IFileOperationProvider fileOperationProvider, params (string? Name, byte[] Data)[] attachments)
         {
             var viewModel = new MessagePageViewModel();
             viewModel.SetMessageService(_messages);
@@ -106,7 +101,7 @@ namespace Eppie.App.ViewModels.Tests
             }
 
             var command = (IAsyncRelayCommand)viewModel.SaveAllAttachmentsCommand;
-            await command.ExecuteAsync(new FakeFileOperationProvider { Folder = folder }).ConfigureAwait(false);
+            await command.ExecuteAsync(fileOperationProvider).ConfigureAwait(false);
         }
 
         [Test]
@@ -115,7 +110,7 @@ namespace Eppie.App.ViewModels.Tests
             await SaveAllAsync(_folder, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
 
             Assert.That(_folder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = DataA, ["b.pdf"] = DataB }));
-            Assert.That(_messages.FilesToReplace, Is.Empty);
+            Assert.That(_messages.ConflictingFiles, Is.Empty);
             Assert.That(_messages.NotSavedAttachments, Is.Empty);
             Assert.That(_errors.Errors, Is.Empty);
         }
@@ -123,51 +118,56 @@ namespace Eppie.App.ViewModels.Tests
         [Test]
         public async Task DoesNothingWhenFolderSelectionIsCanceled()
         {
-            await SaveAllAsync(null, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
+            await SaveAllAsync((IDestinationFolder?)null, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
 
             Assert.That(_messages.NotSavedAttachments, Is.Empty);
             Assert.That(_errors.Errors, Is.Empty);
         }
 
         [Test]
-        public async Task KeepsExistingFilesWhenReplaceIsRejected()
+        public async Task SavesNothingWhenFilesExistAndAnotherFolderIsNotChosen()
         {
             _folder.Files["a.txt"] = OldData;
 
             await SaveAllAsync(_folder, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
 
-            Assert.That(_messages.FilesToReplace, Is.EqualTo(new[] { "a.txt" }));
-            Assert.That(_folder.Files["a.txt"], Is.SameAs(OldData));
-            Assert.That(_folder.Files["b.pdf"], Is.SameAs(DataB));
-            Assert.That(_messages.NotSavedAttachments, Is.Empty, "Skipped files are not failures");
+            Assert.That(_messages.ConflictingFiles, Is.EqualTo(new[] { "a.txt" }));
+            Assert.That(_folder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = OldData }));
+            Assert.That(_messages.NotSavedAttachments, Is.Empty);
+            Assert.That(_errors.Errors, Is.Empty);
         }
 
         [Test]
-        public async Task ReplacesExistingFilesWhenConfirmed()
+        public async Task AsksForAnotherFolderUntilThereAreNoConflicts()
         {
+            var secondFolder = new FakeFolder();
+            var thirdFolder = new FakeFolder();
             _folder.Files["a.txt"] = OldData;
-            _messages.ReplaceFilesDialogResult = true;
+            secondFolder.Files["b.pdf"] = OldData;
+            _messages.ChooseAnotherFolderDialogResult = true;
 
-            await SaveAllAsync(_folder, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
+            await SaveAllAsync(new FakeFileOperationProvider(_folder, secondFolder, thirdFolder), ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
 
-            Assert.That(_folder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = DataA, ["b.pdf"] = DataB }));
+            Assert.That(_messages.ConflictingFiles, Is.EqualTo(new[] { "a.txt", "b.pdf" }));
+            Assert.That(_folder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = OldData }));
+            Assert.That(secondFolder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["b.pdf"] = OldData }));
+            Assert.That(thirdFolder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = DataA, ["b.pdf"] = DataB }));
             Assert.That(_messages.NotSavedAttachments, Is.Empty);
+            Assert.That(_errors.Errors, Is.Empty);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public async Task KeepsOriginalContentWhenReplacementFails(bool failOnReplace)
+        [Test]
+        public async Task ReportsOnlyFailedLookupsOfTheFinalFolder()
         {
+            var secondFolder = new FakeFolder();
             _folder.Files["a.txt"] = OldData;
-            _folder.FailingData = failOnReplace ? null : DataA;
-            _folder.FailOnReplace = failOnReplace;
-            _messages.ReplaceFilesDialogResult = true;
+            _folder.FailingLookup = "b.pdf";
+            _messages.ChooseAnotherFolderDialogResult = true;
 
-            await SaveAllAsync(_folder, ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
+            await SaveAllAsync(new FakeFileOperationProvider(_folder, secondFolder), ("a.txt", DataA), ("b.pdf", DataB)).ConfigureAwait(false);
 
-            Assert.That(_folder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = OldData, ["b.pdf"] = DataB }));
-            Assert.That(_messages.NotSavedAttachments, Is.EqualTo(new[] { "a.txt" }));
-            Assert.That(_errors.Errors, Is.Empty);
+            Assert.That(secondFolder.Files, Is.EquivalentTo(new Dictionary<string, byte[]> { ["a.txt"] = DataA, ["b.pdf"] = DataB }));
+            Assert.That(_messages.NotSavedAttachments, Is.Empty);
         }
 
         [Test]

@@ -209,47 +209,6 @@ namespace Eppie.App.Services
                     throw;
                 }
             }
-
-            public async Task ReplaceFileAsync(string sourceFileName, string fileName)
-            {
-                var source = await _folder.GetFileAsync(sourceFileName);
-                bool isTargetChanged = false;
-
-                try
-                {
-                    var target = await _folder.GetFileAsync(fileName);
-
-#if __ANDROID__ || __IOS__ || __WASM__
-                    // Uno: for files from the folder picker MoveAndReplaceAsync opens the target file as read-only and fails,
-                    // CopyAndReplaceAsync keeps the end of the target file when it is longer than the source file
-                    using (var sourceStream = await source.OpenStreamForReadAsync())
-                    using (var targetStream = await target.OpenStreamForWriteAsync())
-                    {
-                        isTargetChanged = true;
-                        targetStream.SetLength(0);
-                        await sourceStream.CopyToAsync(targetStream);
-                        await targetStream.FlushAsync();
-                    }
-
-                    await source.DeleteAsync();
-#elif HAS_UNO
-                    // Uno: MoveAndReplaceAsync deletes the target file before moving the source file,
-                    // so the target file would be lost if the move fails
-                    File.Move(source.Path, target.Path, overwrite: true);
-#else
-                    await source.MoveAndReplaceAsync(target);
-#endif
-                }
-                catch (Exception)
-                {
-                    if (!isTargetChanged && await ItemExistsAsync(fileName))
-                    {
-                        await source.DeleteAsync();
-                    }
-
-                    throw;
-                }
-            }
         }
     }
 }

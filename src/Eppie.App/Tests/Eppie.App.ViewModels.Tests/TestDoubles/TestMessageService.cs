@@ -37,14 +37,14 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
             return Task.CompletedTask;
         }
 
-        public bool ReplaceFilesDialogResult { get; set; }
-        public List<string> FilesToReplace { get; } = new List<string>();
+        public bool ChooseAnotherFolderDialogResult { get; set; }
+        public List<string> ConflictingFiles { get; } = new List<string>();
         public List<string> NotSavedAttachments { get; } = new List<string>();
 
-        public Task<bool> ShowReplaceFilesDialogAsync(IEnumerable<string> fileNames)
+        public Task<bool> ShowChooseAnotherFolderDialogAsync(IEnumerable<string> fileNames)
         {
-            FilesToReplace.AddRange(fileNames);
-            return Task.FromResult(ReplaceFilesDialogResult);
+            ConflictingFiles.AddRange(fileNames);
+            return Task.FromResult(ChooseAnotherFolderDialogResult);
         }
 
         public Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames)

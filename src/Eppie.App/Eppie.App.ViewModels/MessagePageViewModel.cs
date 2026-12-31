@@ -251,48 +251,20 @@ namespace Eppie.App.ViewModels
                     throw new ArgumentNullException(nameof(fileOperationProvider));
                 }
 
-                IDestinationFolder folder = await fileOperationProvider.SelectDestinationFolderAsync().ConfigureAwait(true);
+                var files = GetFilesToSave();
+                var failedFiles = new List<string>();
+
+                IDestinationFolder folder = await SelectFolderWithoutConflictsAsync(fileOperationProvider, files.Keys, failedFiles).ConfigureAwait(true);
                 if (folder is null)
                 {
                     return;
                 }
 
-                var files = GetFilesToSave();
-                var existingFiles = new List<string>();
-                var failedFiles = new List<string>();
-
-                foreach (var fileName in files.Keys)
+                foreach (var file in files.Where(file => !failedFiles.Contains(file.Key)))
                 {
                     try
                     {
-                        if (await folder.ItemExistsAsync(fileName).ConfigureAwait(true))
-                        {
-                            existingFiles.Add(fileName);
-                        }
-                    }
-                    catch (Exception)
-                    {
-                        // The name may be not allowed by the file system, the other files can still be saved
-                        failedFiles.Add(fileName);
-                    }
-                }
-
-                failedFiles.ForEach(fileName => files.Remove(fileName));
-
-                bool replaceExisting = existingFiles.Count > 0
-                                       && await MessageService.ShowReplaceFilesDialogAsync(existingFiles).ConfigureAwait(true);
-
-                foreach (var file in files)
-                {
-                    bool exists = existingFiles.Contains(file.Key);
-                    if (exists && !replaceExisting)
-                    {
-                        continue;
-                    }
-
-                    try
-                    {
-                        await folder.SaveFileAsync(file.Key, file.Value, exists).ConfigureAwait(true);
+                        await folder.WriteNewFileAsync(file.Key, file.Value).ConfigureAwait(true);
                     }
                     catch (Exception)
                     {
@@ -309,6 +281,52 @@ namespace Eppie.App.ViewModels
             catch (Exception e)
             {
                 OnError(e);
+            }
+        }
+
+        /// <summary>
+        /// Let the user choose a folder until it contains none of the files, so existing files are never overwritten.
+        /// </summary>
+        /// <param name="failedFiles">Receives the names that could not be checked in the selected folder.</param>
+        /// <returns>Selected folder or null if the user canceled the selection.</returns>
+        private async Task<IDestinationFolder> SelectFolderWithoutConflictsAsync(IFileOperationProvider fileOperationProvider, IEnumerable<string> fileNames, List<string> failedFiles)
+        {
+            while (true)
+            {
+                IDestinationFolder folder = await fileOperationProvider.SelectDestinationFolderAsync().ConfigureAwait(true);
+                if (folder is null)
+                {
+                    return null;
+                }
+
+                var existingFiles = new List<string>();
+                failedFiles.Clear();
+
+                foreach (var fileName in fileNames)
+                {
+                    try
+                    {
+                        if (await folder.ItemExistsAsync(fileName).ConfigureAwait(true))
+                        {
+                            existingFiles.Add(fileName);
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // The name may be not allowed by the file system, the other files can still be saved
+                        failedFiles.Add(fileName);
+                    }
+                }
+
+                if (existingFiles.Count == 0)
+                {
+                    return folder;
+                }
+
+                if (!await MessageService.ShowChooseAnotherFolderDialogAsync(existingFiles).ConfigureAwait(true))
+                {
+                    return null;
+                }
             }
         }
 
