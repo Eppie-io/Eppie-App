@@ -2140,4 +2140,36 @@ Example tooltip: "From: alice@example.com"</comment>
     <value>Message includes attachments</value>
     <comment>Tooltip for attachments in the message information block</comment>
   </data>
+  <data name="SaveAllAttachmentsUICommand.Label" xml:space="preserve">
+    <value>Save all</value>
+    <comment>Label for the command that saves all attachments of the message to a folder</comment>
+  </data>
+  <data name="SaveAllAttachmentsUICommand.Description" xml:space="preserve">
+    <value>Save all attachments to a folder</value>
+    <comment>Tooltip for the command that saves all attachments of the message to a folder</comment>
+  </data>
+  <data name="ChooseAnotherFolderDialogTitle" xml:space="preserve">
+    <value>Choose another folder</value>
+    <comment>The title of the dialog shown when files with the names of the attachments already exist in the selected folder</comment>
+  </data>
+  <data name="ChooseAnotherFolderDialogMessage" xml:space="preserve">
+    <value>Nothing was saved, because the selected folder already contains these files:</value>
+    <comment>Dialog message shown when files with the names of the attachments already exist in the selected folder. It is followed by a list of file names</comment>
+  </data>
+  <data name="ChooseAnotherFolderDialogAcceptText" xml:space="preserve">
+    <value>Choose folder</value>
+    <comment>Accept button text for the dialog. It opens the folder selection again</comment>
+  </data>
+  <data name="ChooseAnotherFolderDialogRejectText" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button text for the dialog. No attachments are saved</comment>
+  </data>
+  <data name="AttachmentsNotSavedTitle" xml:space="preserve">
+    <value>Some attachments were not saved</value>
+    <comment>The title of the message shown when some attachments could not be saved</comment>
+  </data>
+  <data name="AttachmentsNotSavedMessage" xml:space="preserve">
+    <value>These files could not be saved:</value>
+    <comment>Message shown when some attachments could not be saved. It is followed by a list of file names</comment>
+  </data>
 </root>

@@ -100,6 +100,11 @@
                        Command="{x:Bind ViewModel.DeleteMessageAndGoBackCommand}"
                        IconSource="{ui:SymbolIconSource Symbol=Delete}" />
 
+        <XamlUICommand x:Key="SaveAllAttachmentsUICommand"
+                       x:Uid="SaveAllAttachmentsUICommand"
+                       Command="{x:Bind ViewModel.SaveAllAttachmentsCommand}"
+                       IconSource="{ui:SymbolIconSource Symbol=Save}" />
+
         <converters:RecipientConverter x:Key="RecipientConverter" />
         <converters:ListRecipientsConverter x:Key="ListRecipientsConverter" />
 
@@ -323,6 +328,18 @@
                                                             Items="{x:Bind ViewModel.Attachments, Mode=OneWay}" />
                     </ScrollViewer>
                 </controls:SimpleExpander>
+            </Border>
+
+            <!--  Save all attachments  -->
+            <Border Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Margin="0,19,0,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Visibility="{x:Bind ViewModel.LoadingContent, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <controls:CommandButton Command="{StaticResource SaveAllAttachmentsUICommand}"
+                                        CommandParameter="{StaticResource FileOperationProvider}"
+                                        Visibility="{x:Bind ViewModel.HasMultipleAttachments, Mode=OneWay}" />
             </Border>
         </Grid>
     </Grid>

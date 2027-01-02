@@ -53,6 +53,20 @@ namespace Eppie.App.Services
             await SaveDataToTempFileAndOpenAsync(fileName, data).ConfigureAwait(true);
         }
 
+        public async Task<IDestinationFolder> SelectDestinationFolderAsync()
+        {
+            FolderPicker folderPicker = FolderPickerBuilder.CreateBuilder(App.MainWindow)
+                                                           .Configure((picker) =>
+                                                           {
+                                                               picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
+                                                               picker.FileTypeFilter.Add("*");
+                                                           })
+                                                           .Build();
+
+            StorageFolder folder = await folderPicker.PickSingleFolderAsync();
+            return folder is null ? null : new DestinationFolder(folder);
+        }
+
         private static async Task SaveDataToFileAsync(string fileName, byte[] data)
         {
             var normalizedFileName = AttachmentFileNameNormalizer.Normalize(fileName);
@@ -158,6 +172,42 @@ namespace Eppie.App.Services
                 }
 
                 return null;
+            }
+        }
+
+        private sealed class DestinationFolder : IDestinationFolder
+        {
+            private readonly StorageFolder _folder;
+
+            public DestinationFolder(StorageFolder folder)
+            {
+                _folder = folder;
+            }
+
+            public async Task<bool> ItemExistsAsync(string fileName)
+            {
+                return await _folder.TryGetItemAsync(fileName) != null;
+            }
+
+            public async Task WriteNewFileAsync(string fileName, byte[] data)
+            {
+                var file = await _folder.CreateFileAsync(fileName, CreationCollisionOption.FailIfExists);
+
+                try
+                {
+                    using (var fileStream = await file.OpenAsync(FileAccessMode.ReadWrite))
+                    {
+                        await fileStream.WriteAsync(data.AsBuffer());
+
+                        // Uno: the browser stream does not wait for the data to be written when it is disposed
+                        await fileStream.FlushAsync();
+                    }
+                }
+                catch (Exception)
+                {
+                    await file.DeleteAsync();
+                    throw;
+                }
             }
         }
     }

@@ -37,6 +37,22 @@ namespace Eppie.App.ViewModels.Tests.TestDoubles
             return Task.CompletedTask;
         }
 
+        public bool ChooseAnotherFolderDialogResult { get; set; }
+        public List<string> ConflictingFiles { get; } = new List<string>();
+        public List<string> NotSavedAttachments { get; } = new List<string>();
+
+        public Task<bool> ShowChooseAnotherFolderDialogAsync(IEnumerable<string> fileNames)
+        {
+            ConflictingFiles.AddRange(fileNames);
+            return Task.FromResult(ChooseAnotherFolderDialogResult);
+        }
+
+        public Task ShowAttachmentsNotSavedMessageAsync(IEnumerable<string> fileNames)
+        {
+            NotSavedAttachments.AddRange(fileNames);
+            return Task.CompletedTask;
+        }
+
         // Implement other required methods with NotImplementedException
         public Task ShowEnableImapMessageAsync(string forEmail) => throw new NotImplementedException();
         public Task ShowSeedPhraseNotValidMessageAsync() => throw new NotImplementedException();

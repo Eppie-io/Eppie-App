@@ -28,6 +28,22 @@ namespace Eppie.App.ViewModels.Services
         public byte[] Data { get; set; }
     }
 
+    /// <summary>
+    /// Folder chosen by the user as a destination for saved files.
+    /// </summary>
+    public interface IDestinationFolder
+    {
+        /// <summary>
+        /// Check whether the folder already contains an item named <paramref name="fileName"/>.
+        /// </summary>
+        Task<bool> ItemExistsAsync(string fileName);
+
+        /// <summary>
+        /// Store <paramref name="data"/> to a new file. Fails when the item already exists, a partly written file is removed.
+        /// </summary>
+        Task WriteNewFileAsync(string fileName, byte[] data);
+    }
+
     public interface IFileOperationProvider
     {
         /// <summary>
@@ -47,5 +63,11 @@ namespace Eppie.App.ViewModels.Services
         /// </summary>
         /// <param name="fileName">Name for temporary file.</param>
         Task SaveToTempFileAndOpenAsync(byte[] data, string fileName);
+
+        /// <summary>
+        /// Let the user choose a folder to save files to.
+        /// </summary>
+        /// <returns>Selected folder or null if the user canceled the selection.</returns>
+        Task<IDestinationFolder> SelectDestinationFolderAsync();
     }
 }
