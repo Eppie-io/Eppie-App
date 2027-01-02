@@ -35,6 +35,13 @@
     <WarningsNotAsErrors>$(WarningsNotAsErrors);CA1016</WarningsNotAsErrors>
 
     <!--
+      Todo: Remove it when an Uno.Sdk release includes https://github.com/unoplatform/uno/commit/b57955a5cbc7b14b57778c19963e0ed561ed2b8b
+            The generated BindableMetadata.g.cs creates activators for every referenced bindable type, including
+            the trim-unsafe XAML Behaviors types (e.g. EventTriggerBehavior, CallMethodAction), which reports IL2026.
+    -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2026</WarningsNotAsErrors>
+
+    <!--
       If you encounter this error message:
 
         error NETSDK1148: A referenced assembly was compiled using a newer version of Microsoft.Windows.SDK.NET.dll.
@@ -123,9 +130,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
-    <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
-    <PackageReference Include="CommunityToolkit.WinUI.Triggers" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Enrichers.Environment" />
@@ -142,12 +146,23 @@
     <PackageReference Include="Serilog.Sinks.Debug" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- Add packages with conditions here. -->
-    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Condition="$(TargetFramework.Contains('windows10'))" />
-    <PackageReference Include="Serilog.Sinks.Xamarin" Condition="$(TargetFramework.Contains('android')) OR $(TargetFramework.Contains('ios'))" />
+
+  <!-- Add packages with conditions here. -->
+  <ItemGroup Condition="$(TargetFramework.Contains('windows10'))">
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
+    <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
+    <PackageReference Include="CommunityToolkit.WinUI.Triggers" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
+    <PackageReference Include="CommunityToolkit.Uno.Controls.Primitives" />
+    <PackageReference Include="CommunityToolkit.Uno.Extensions" />
+    <PackageReference Include="CommunityToolkit.Uno.Triggers" />
     <!-- https://github.com/unoplatform/Uno.XamlBehaviors?tab=readme-ov-file#uno-platform-port-of-xaml-behaviors -->
-    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Condition="!$(TargetFramework.Contains('windows10'))" />
+    <PackageReference Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" />
+  </ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('android')) OR $(TargetFramework.Contains('ios'))">
+    <PackageReference Include="Serilog.Sinks.Xamarin" />
   </ItemGroup>
 
   <!-- Enable WSL support in VS 17.13 and later, when a desktop target is present -->

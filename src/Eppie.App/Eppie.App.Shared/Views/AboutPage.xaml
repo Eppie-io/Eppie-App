@@ -6,10 +6,9 @@
                      xmlns:local="using:Eppie.App.Views"
                      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                      xmlns:viewmodels="using:Eppie.App.ViewModels"
-                     xmlns:xamarin="http://uno.ui/xamarin"
                      MaxWidth="480"
                      HorizontalAlignment="Left"
-                     mc:Ignorable="d xamarin">
+                     mc:Ignorable="d">
 
     <local:AboutPageBase.DataContext>
         <viewmodels:AboutPageViewModel />

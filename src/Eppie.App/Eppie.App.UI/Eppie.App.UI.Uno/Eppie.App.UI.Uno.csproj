@@ -6,6 +6,11 @@
 
     <!-- Ensures the .xr.xml files are generated in a proper layout folder -->
     <GenerateLibraryLayout>true</GenerateLibraryLayout>
+    <!--
+      This library is not packed as a NuGet package. Including .xaml files in the build output group breaks the MSIX packaging
+      of the app (APPX0002 in WinAppSdkRemovePayloadDuplicates), because the paths of the shared .xaml files are already absolute.
+    -->
+    <IncludeXamlFilesInNugetPackage>false</IncludeXamlFilesInNugetPackage>
     <OutputType>Library</OutputType>
     <UnoSingleProject>true</UnoSingleProject>
 
@@ -62,10 +67,15 @@
     <ProjectReference Include="..\..\Eppie.App.ViewModels\Eppie.App.ViewModels.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="$(TargetFramework.Contains('windows10'))">
     <PackageReference Include="CommunityToolkit.WinUI.Controls.TokenizingTextBox" />
     <PackageReference Include="CommunityToolkit.WinUI.Extensions" />
     <PackageReference Include="CommunityToolkit.WinUI.Triggers" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('windows10'))">
+    <PackageReference Include="CommunityToolkit.Uno.Controls.TokenizingTextBox" />
+    <PackageReference Include="CommunityToolkit.Uno.Extensions" />
+    <PackageReference Include="CommunityToolkit.Uno.Triggers" />
   </ItemGroup>
   <ItemGroup>
     <!-- Add packages with conditions here. -->

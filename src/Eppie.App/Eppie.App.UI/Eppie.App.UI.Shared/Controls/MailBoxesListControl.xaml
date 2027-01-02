@@ -11,10 +11,9 @@
              xmlns:viewmodels="using:Eppie.App.ViewModels"
              xmlns:views="using:Eppie.App.Views"
              xmlns:winui="using:Microsoft.UI.Xaml.Controls"
-             xmlns:xamarin="http://uno.ui/xamarin"
              d:DesignHeight="300"
              d:DesignWidth="400"
-             mc:Ignorable="d xamarin">
+             mc:Ignorable="d">
 
     <UserControl.Resources>
         <DataTemplate x:Key="MailBoxItemTemplate" x:DataType="viewmodels:MailBoxItem">

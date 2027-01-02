@@ -17,7 +17,7 @@
 // ---------------------------------------------------------------------------- //
 
 using Android.Runtime;
-using Com.Nostra13.Universalimageloader.Core;
+using Uno.UI.Hosting;
 
 namespace Eppie.App.Droid
 {
@@ -28,25 +28,20 @@ namespace Eppie.App.Droid
         HardwareAccelerated = true,
         Theme = "@style/Theme.App.Starting"
     )]
-    public class Application : Microsoft.UI.Xaml.NativeApplication
+    public class Application : Uno.UI.Runtime.Android.NativeApplication
     {
 
         public Application(IntPtr javaReference, JniHandleOwnership transfer)
-            : base(() => new Eppie.App.App(), javaReference, transfer)
+            : base(javaReference, transfer)
         {
-            ConfigureUniversalImageLoader();
         }
 
-        private static void ConfigureUniversalImageLoader()
+        protected override UnoPlatformHost CreateHost()
         {
-            // Create global configuration and initialize ImageLoader with this config
-            ImageLoaderConfiguration config = new ImageLoaderConfiguration
-                .Builder(Context)
-                .Build();
-
-            ImageLoader.Instance.Init(config);
-
-            ImageSource.DefaultImageLoader = ImageLoader.Instance.LoadImageAsync;
+            return UnoPlatformHostBuilder.Create()
+                                         .App(() => new Eppie.App.App())
+                                         .UseAndroid()
+                                         .Build();
         }
     }
 
